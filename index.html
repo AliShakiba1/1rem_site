@@ -39,11 +39,19 @@
     .log-table input { width: 85px; padding: 7px; }
     .log-table textarea { width: 190px; min-height: 48px; padding: 7px; font: inherit; border: 1px solid #b9c1cb; border-radius: 7px; }
     .log-table button { padding: 7px 10px; }
+    .log-table .save-state { display: block; font-size: .75rem; margin-top: 5px; }
+    .reference-state { display: block; font-size: .72rem; white-space: normal; max-width: 115px; margin-top: 5px; }
     .log-table td { vertical-align: middle; }
+    .log-table input[type=checkbox] { width: 20px; height: 20px; accent-color: #111; }
+    .log-table tr.completed td { background: #171717; color: white; border-color: #555; }
+    .log-table tr.completed input:not([type=checkbox]), .log-table tr.completed textarea { background: #272727; color: white; border-color: #666; }
+    .profile-exercises { flex-basis: 100%; padding-left: 12px; color: #505b67; font-size: .9rem; }
+    .profile-exercises p { margin: 5px 0; }
+    #reference-form { position: sticky; top: 0; z-index: 1; background: white; padding: 8px 0; }
     [hidden] { display: none !important; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="./script.js" defer></script>
+  <script src="./script.js?v=8" defer></script>
 </head>
 <body>
   <main>
@@ -109,12 +117,19 @@
       <p id="db-status" role="status" class="hint" aria-live="polite"></p>
       <section id="db-profiles" class="card" hidden>
         <h2>Users</h2>
-        <p class="hint">Profiles are private to this browser's session. Use nicknames.</p>
+        <p class="hint">All accessible users and their exercise logs are loaded from Supabase. Use nicknames.</p>
         <form id="profile-form" class="db-actions">
           <input id="profile-name" aria-label="User name" placeholder="User name" maxlength="80" required>
           <button>Add user</button>
         </form>
         <div id="profile-list" class="db-list"></div>
+        <details style="margin-top:20px"><summary>Shared workspace (optional)</summary>
+          <form id="workspace-form" class="db-actions">
+            <input id="workspace-code" type="password" autocomplete="off" placeholder="Workspace access code" aria-label="Workspace access code" required>
+            <button type="submit">Join workspace</button>
+          </form>
+          <p class="hint">No email or individual user password is required. A shared code is only needed once per browser to access the same workspace across devices.</p>
+        </details>
       </section>
       <section id="db-exercises" class="card" hidden>
         <button id="db-users-back" type="button" class="secondary">← Users</button>
@@ -122,7 +137,7 @@
         <form id="exercise-form">
           <div class="fields">
             <label>Exercise name<input id="exercise-name" maxlength="100" required placeholder="Exercise name"></label>
-            <label>Program template<select id="exercise-template" required><option value="">Choose a template</option><option value="default">Default (two sections, blank log)</option><option value="empty">Empty program</option></select></label>
+            <label>Program template<select id="exercise-template" required><option value="default" selected>Default (reduced percentages, two 9-week sections)</option><option value="empty">Empty program</option></select></label>
           </div>
           <button>Add exercise</button>
         </form>
@@ -131,7 +146,13 @@
       <section id="db-program" class="card" hidden>
         <button id="db-exercises-back" class="secondary" type="button">← Exercises</button>
         <h2 id="exercise-title"></h2>
-        <p class="hint">Log completed sets, repetitions, percentage and total weight. Per-side values are arithmetic from the recorded total, not a suggested load. Save each changed row.</p>
+        <button id="restore-default" type="button" class="secondary">Apply default to empty rows</button>
+        <p class="hint">PB and percentages from 0 to 75% calculate a reference Total kg for unfinished rows. Changing PB or a row percentage recalculates eligible rows; completed rows and existing totals on reload are preserved. Missing or out-of-range values do not recalculate totals. A note under each total explains why it was skipped. Recalculate reference totals updates eligible unfinished rows in both sections, including saved totals, after confirmation. You can edit weight fields manually; they stay synchronized. Reference values are arithmetic estimates, not training prescriptions; verify the actual weight before marking Done. Save All stores both sections and PB. Applying the default fills only completely empty or missing rows.</p>
+        <form id="reference-form" class="db-actions">
+          <label>Recorded PB (kg)<input id="reference-1rm" type="number" min="0" max="99999999.99" step="0.01" placeholder="Optional"></label>
+          <button id="save-all" type="submit">Save All</button>
+          <button id="recalculate-reference" type="button" class="secondary">Recalculate reference totals</button>
+        </form>
         <div id="program-tables"></div>
       </section>
     </section>
