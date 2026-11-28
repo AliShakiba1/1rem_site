@@ -1,8 +1,13 @@
 'use strict';
 
+const supabaseClient = window.supabase.createClient(
+    window.ENV.SUPABASE_URL,
+    window.ENV.SUPABASE_PUBLISHABLE_KEY
+);
+
 // Only use a publishable key (or legacy anon key), NEVER a secret/service_role key.
-const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
-const SUPABASE_KEY = 'YOUR-PUBLISHABLE-KEY';
+const SUPABASE_URL = window.ENV.SUPABASE_URL
+const SUPABASE_KEY = window.ENV.SUPABASE_PUBLISHABLE_KEY
 
 
 // Reference percentage model: approximate, not a physiological guarantee.
