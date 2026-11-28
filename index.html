@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1RM Tools</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #20252b; background: #f5f6f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 16px 48px; }
+    h1 { font-size: 1.8rem; margin: 0 0 20px; }
+    h2 { font-size: 1.25rem; margin: 0 0 16px; }
+    h3 { font-size: 1rem; margin: 24px 0 8px; }
+    section.card { background: white; border: 1px solid #dfe3e8; border-radius: 12px; padding: 20px; margin: 16px 0; }
+    nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+    button { font: inherit; border: 1px solid #26374b; border-radius: 8px; padding: 11px 16px; background: #26374b; color: white; cursor: pointer; }
+    button.secondary { background: white; color: #26374b; }
+    button:disabled { background: #e9ebee; border-color: #d7dbe0; color: #666; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #7299c9; outline-offset: 2px; }
+    label { display: grid; gap: 6px; font-size: .9rem; font-weight: 600; }
+    input, select { width: 100%; padding: 11px; border: 1px solid #b9c1cb; border-radius: 7px; background: white; color: inherit; font: inherit; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 12px; }
+    .hint { font-size: .85rem; color: #505b67; line-height: 1.55; }
+    .error { color: #9c2525; }
+    .result { margin: 16px 0 8px; font-weight: 650; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid #e4e7eb; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: #f2f4f6; font-weight: 650; }
+    tbody tr:first-child td { font-weight: 600; }
+    .db-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+    .db-actions input { max-width: 240px; }
+    .db-list { display: grid; gap: 8px; }
+    .db-item { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px; border: 1px solid #dfe3e8; border-radius: 8px; }
+    .db-item span { overflow-wrap: anywhere; min-width: 0; }
+    button.danger { background: white; color: #9c2525; border-color: #9c2525; }
+    .log-table input { width: 85px; padding: 7px; }
+    .log-table textarea { width: 190px; min-height: 48px; padding: 7px; font: inherit; border: 1px solid #b9c1cb; border-radius: 7px; }
+    .log-table button { padding: 7px 10px; }
+    .log-table td { vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><h1>1RM Tools</h1></header>
+    <section id="home-view" aria-label="Main menu">
+      <nav aria-label="Tools">
+        <button id="open-calculator" type="button">Calculator</button>
+        <button id="open-database" type="button">Database</button>
+      </nav>
+    </section>
+
+    <section id="calculator-view" aria-label="Calculator" hidden>
+      <button id="back-home" class="secondary" type="button">← Home</button>
+      <section class="card" aria-labelledby="rep-heading">
+        <h2 id="rep-heading">1. One Rep Max Calculator</h2>
+        <form id="rep-form">
+          <div class="fields">
+            <label>Weight (kg)
+              <input id="rep-weight" type="number" min="0.01" step="any" placeholder="55" required>
+            </label>
+            <label>Completed repetitions
+              <input id="rep-count" type="number" min="1" max="12" step="1" placeholder="4" required>
+            </label>
+          </div>
+          <button type="submit">Calculate</button>
+        </form>
+        <p id="rep-error" class="error" role="alert" hidden></p>
+        <div id="rep-results" hidden>
+          <p id="rep-summary" class="result" aria-live="polite"></p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col">Reps</th><th scope="col">% of estimated 1RM</th><th scope="col">Estimated weight (kg)</th></tr></thead>
+              <tbody id="rep-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="hint">These are mathematical estimates, not guaranteed abilities or recommended training weights. Do not test your maximum based on these numbers; for young lifters, work with a qualified coach and prioritize technique.</p>
+      </section>
+
+      <section class="card" aria-labelledby="percent-heading">
+        <h2 id="percent-heading">2. Weight Percentage Calculator</h2>
+        <form id="percent-form">
+          <div class="fields">
+            <label>Barbell weight (kg)
+              <select id="bar-weight"><option value="15">15 kg</option><option value="20" selected>20 kg</option></select>
+            </label>
+            <label>Reference total weight (kg)
+              <input id="total-weight" type="number" min="0.01" step="any" placeholder="60" required>
+            </label>
+          </div>
+          <button type="submit">Calculate percentages</button>
+        </form>
+        <p id="percent-error" class="error" role="alert" hidden></p>
+        <div id="percent-results" hidden>
+          <p id="percent-summary" class="result" aria-live="polite"></p>
+          <div id="percent-groups"></div>
+        </div>
+        <p class="hint">The reference total includes the bar. Per-side values are mathematical differences only; no rounding to available plates or training prescription is applied. A target below the bar weight is marked as unavailable.</p>
+      </section>
+    </section>
+    <section id="database-view" hidden aria-label="Database">
+      <button id="db-home" class="secondary" type="button">← Home</button>
+      <p id="db-status" role="status" class="hint" aria-live="polite"></p>
+      <section id="db-profiles" class="card" hidden>
+        <h2>Users</h2>
+        <p class="hint">Profiles are private to this browser's session. Use nicknames.</p>
+        <form id="profile-form" class="db-actions">
+          <input id="profile-name" aria-label="User name" placeholder="User name" maxlength="80" required>
+          <button>Add user</button>
+        </form>
+        <div id="profile-list" class="db-list"></div>
+      </section>
+      <section id="db-exercises" class="card" hidden>
+        <button id="db-users-back" type="button" class="secondary">← Users</button>
+        <h2 id="profile-title"></h2>
+        <form id="exercise-form">
+          <div class="fields">
+            <label>Exercise name<input id="exercise-name" maxlength="100" required placeholder="Exercise name"></label>
+            <label>Program template<select id="exercise-template" required><option value="">Choose a template</option><option value="default">Default (two sections, blank log)</option><option value="empty">Empty program</option></select></label>
+          </div>
+          <button>Add exercise</button>
+        </form>
+        <div id="exercise-list" class="db-list" style="margin-top:16px"></div>
+      </section>
+      <section id="db-program" class="card" hidden>
+        <button id="db-exercises-back" class="secondary" type="button">← Exercises</button>
+        <h2 id="exercise-title"></h2>
+        <p class="hint">Log completed sets, repetitions, percentage and total weight. Per-side values are arithmetic from the recorded total, not a suggested load. Save each changed row.</p>
+        <div id="program-tables"></div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
