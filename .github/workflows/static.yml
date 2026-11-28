@@ -33,26 +33,6 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
-        
-
-      - name: Generate Config
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-          SUPABASE_JWKS_URL: ${{ secrets.SUPABASE_JWKS_URL }}
-        run: |
-          mkdir -p dist
-          cp index.html script.js dist/
-          node -e '
-            const config = {
-              SUPABASE_URL: process.env.SUPABASE_URL,
-              SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY,
-              SUPABASE_JWKS_URL: process.env.SUPABASE_JWKS_URL
-            };
-            console.log("window.ENV = " + JSON.stringify(config) + ";");
-          ' > dist/config.js
-
-      
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
